@@ -10,7 +10,7 @@ services:
       AUTOHEAL_DEFAULT_STOP_TIMEOUT: 60
       AUTOHEAL_ONLY_MONITOR_RUNNING: true
       WEBHOOK_URL: ${PUSHOVER_WEBHOOK:-""}
-    image: willfarrell/autoheal@sha256:068de6f13cd02e010ca8f06b0d34ef81db2b4ec392475e16433a9bcde6603884
+    image: willfarrell/autoheal@sha256:1d52ebe5f2e4f912ab872030adc1c8b4bf75305468795f574a56b409494a8594
     network_mode: none
     restart: always
     volumes:
