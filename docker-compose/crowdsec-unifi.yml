@@ -1,6 +1,6 @@
 services:
   syslog:
-    image: linuxserver/syslog-ng:4.11.0@sha256:3a7e771bdc10150f44e03446c2e9621db9fd907471f3e54a798f6621ce5dcc89
+    image: linuxserver/syslog-ng:4.11.0@sha256:4d46cd6cc337caaf3883f60b1ccd448a5f7d49bdf9cbf6ae619afdd6285a15b7
     labels:
       - AH.CS.UniFi=true
     deploy:
@@ -164,7 +164,7 @@ services:
       AUTOHEAL_START_PERIOD: 240
       AUTOHEAL_DEFAULT_STOP_TIMEOUT: 60
       WEBHOOK_URL: ${AUTOHEAL_WEBHOOK:-}
-    image: willfarrell/autoheal@sha256:068de6f13cd02e010ca8f06b0d34ef81db2b4ec392475e16433a9bcde6603884
+    image: willfarrell/autoheal@sha256:1d52ebe5f2e4f912ab872030adc1c8b4bf75305468795f574a56b409494a8594
     restart: always
     network_mode: none
     volumes:
