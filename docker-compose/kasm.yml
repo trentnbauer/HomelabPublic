@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/linuxserver/kasm:1.19.0@sha256:6202976631acc7da5a73c5476a7cc34485c97e6f63d54a835bc7258338ae518b
+    image: ghcr.io/linuxserver/kasm:1.19.0@sha256:d6b009cac8dee5b1a785c63ccf97917583db85017fc447f428a4817f90dd9928
     privileged: true
     environment:
       - PUID=1000
