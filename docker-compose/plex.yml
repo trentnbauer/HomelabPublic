@@ -1,7 +1,7 @@
 version: '2.3'
 services:
   app:
-    image: ghcr.io/linuxserver/plex:1.43.5@sha256:31e4c2de666cd130bc389133b6c63af08912559d992370e52822f8f229185aef
+    image: ghcr.io/linuxserver/plex:1.43.6@sha256:45555824a9d1559dea24d68a41fa2feed4dfccd584a87314530add33585451ea
     deploy:
       resources:
         limits:
@@ -25,8 +25,10 @@ services:
       - 32469:32469
     devices:
       - /dev/dri:/dev/dri
-      #- /dev/dvb:/dev/dvb
-      #- /dev/bus/usb/002/002:/dev/bus/usb/002/002
+      - /dev/nvidia0:/dev/nvidia0
+      - /dev/nvidiactl:/dev/nvidiactl
+      - /dev/nvidia-uvm:/dev/nvidia-uvm
+      - /dev/nvidia-uvm-tools:/dev/nvidia-uvm-tools
     environment:
       #- PUID=1000
       #- PGID=1000
