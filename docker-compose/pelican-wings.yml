@@ -199,7 +199,7 @@ services:
       AUTOHEAL_START_PERIOD: 240
       AUTOHEAL_DEFAULT_STOP_TIMEOUT: 60
       WEBHOOK_URL: ${AUTOHEAL_WEBHOOK:-}
-    image: willfarrell/autoheal@sha256:f27388a19e84a97d507c009f68ff74a292c02eec8da9fea23bb466bfc015dbba
+    image: willfarrell/autoheal@sha256:be6b46e70fc0828856f3d349bc3edffc72bb917d984cf20a6f2d7e5831ae17ab
     network_mode: none
     restart: always
     volumes:
