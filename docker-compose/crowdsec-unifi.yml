@@ -1,6 +1,6 @@
 services:
   syslog:
-    image: linuxserver/syslog-ng:4.11.0@sha256:45107833d3b07c9356da3619609e97ff13c86c87e96144f0c6d07ef3a6212437
+    image: linuxserver/syslog-ng:4.11.0@sha256:29e780d68b3108602cc641d5b1a63d4276f044a8400d48a8cfc2452b1e88ab73
     labels:
       - AH.CS.UniFi=true
     deploy:
@@ -138,7 +138,7 @@ services:
         max-file: "2"
           
   init:
-    image: alpine:3.25.0
+    image: alpine:3.25.1
     volumes:
       - crowdsec:/etc/crowdsec
       - logs:/var/log/syslog
@@ -164,7 +164,7 @@ services:
       AUTOHEAL_START_PERIOD: 240
       AUTOHEAL_DEFAULT_STOP_TIMEOUT: 60
       WEBHOOK_URL: ${AUTOHEAL_WEBHOOK:-}
-    image: willfarrell/autoheal@sha256:be6b46e70fc0828856f3d349bc3edffc72bb917d984cf20a6f2d7e5831ae17ab
+    image: willfarrell/autoheal@sha256:32c8af3a84e4fbdb71e6081d51725204aa357c53b0e2ef2c3b168ed79d34942e
     restart: always
     network_mode: none
     volumes:
