@@ -2,7 +2,7 @@ version: "3"
 
 services:
   app:
-    image: emmercm/qbittorrent:5.3.0-alpine@sha256:83adcb50c4769dce567040d3ec5b2b4b82b4d49437424c8293a4b0142d8277d1
+    image: emmercm/qbittorrent:5.3.1-alpine@sha256:0d60c742294577c28d35f294a577bf9d8fa4bac75f2a3e76c0d27cb54472690d
     restart: unless-stopped
     dns:
       - 1.1.1.1
@@ -36,7 +36,7 @@ services:
         max-size: "5m"
         max-file: "3"
   qui:
-    image: ghcr.io/autobrr/qui:v1.38.0@sha256:d982e001610d0f9ba71e77b3b60e609fa249273e4bb60dcc61711c4ecf9c392e
+    image: ghcr.io/autobrr/qui:v1.40.0@sha256:5f84882afaa8ae814b9284355a9dc9858c56b10b5eed0bf174ac8d9143a673d8
     restart: unless-stopped
     ports:
       - ${WEBPORT:-7476}:${WEBPORT:-7476}
