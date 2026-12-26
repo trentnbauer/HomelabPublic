@@ -10,7 +10,7 @@ services:
       AUTOHEAL_DEFAULT_STOP_TIMEOUT: 60
       AUTOHEAL_ONLY_MONITOR_RUNNING: true
       WEBHOOK_URL: ${PUSHOVER_WEBHOOK:-""}
-    image: willfarrell/autoheal@sha256:be6b46e70fc0828856f3d349bc3edffc72bb917d984cf20a6f2d7e5831ae17ab
+    image: willfarrell/autoheal@sha256:e395d19a28aef91e3b8f08299778c5e9ec179ec7c6fb0301fe73ca924392b24b
     network_mode: none
     restart: always
     volumes:
@@ -42,7 +42,7 @@ services:
       - autoheal=true
       
   watchtower:
-    image: ghcr.io/nicholas-fedor/watchtower:1.25.0
+    image: ghcr.io/nicholas-fedor/watchtower:1.26.0
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
