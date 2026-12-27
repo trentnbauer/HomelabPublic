@@ -131,8 +131,7 @@ services:
         limits:
           cpus: ${CROWDSEC_CPULIMIT:-2}
     restart: unless-stopped
-    ports:
-      - ${CROWDSEC_PORT:-8080}:8080
+
     depends_on:
       init-crowdsec:
         condition: service_completed_successfully
@@ -156,7 +155,10 @@ services:
       Management:
         aliases:
           - crowdsec
-
+    ports:
+      - 18081:8080
+      - 16061:6060
+      
   crowdsec-bouncer-fw:
     image: ghcr.io/shgew/cs-firewall-bouncer-docker:v0.0.38@sha256:ece5da4dbc65e84784e1d21043667ddee34c0fc8e74bdb95d2e378021dc97f0e
     deploy:
@@ -179,7 +181,7 @@ services:
     security_opt:
       - no-new-privileges:true
     environment:
-      - API_URL=http://localhost:${CROWDSEC_PORT:-8080}/
+      - API_URL=http://localhost:18081/
       - API_KEY=${CROWDSEC_KEY}
     volumes:
       - bouncer:/config:rw
@@ -199,7 +201,7 @@ services:
       AUTOHEAL_START_PERIOD: 240
       AUTOHEAL_DEFAULT_STOP_TIMEOUT: 60
       WEBHOOK_URL: ${AUTOHEAL_WEBHOOK:-}
-    image: willfarrell/autoheal@sha256:be6b46e70fc0828856f3d349bc3edffc72bb917d984cf20a6f2d7e5831ae17ab
+    image: willfarrell/autoheal@sha256:8bba0f81a30ad11540b290d8a581801798733ab02535632a03699de2112a2e2a
     network_mode: none
     restart: always
     volumes:

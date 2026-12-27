@@ -1,7 +1,7 @@
 version: "3"
 services:
   app:
-    image: ghcr.io/seriousm4x/upsnap:5.7.5@sha256:a783dfc4978d2b0afcf6cebe62cd5a5a6e4c45ae2964d92af0dce2a7da650eb5
+    image: ghcr.io/seriousm4x/upsnap:5.7.7@sha256:a89dc32f05d30ac134c2e099d4e4b3ab5247cb36275e7cbd1297957ec1fbeeba
     network_mode: host
     restart: unless-stopped
     volumes:
