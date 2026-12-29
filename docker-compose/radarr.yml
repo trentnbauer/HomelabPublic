@@ -27,7 +27,7 @@ services:
       - autoheal=true
       - dfgeneric.enable=${CFTUNNEL:-true}
       - dfgeneric.0.hostname=${CFSUBDOMAIN}${CFDOMAIN}
-      - dfgeneric.0.service=http://${HOSTNAME:-localhost}:${PORT:-5055}
+      - dfgeneric.0.service=http://${HOSTNAME:-localhost}:${PORT:-7878}
       - dfgeneric.0.access.policy=${CFPOLICY:-default_tld}
       - dfgeneric.0.zonename=${CFDOMAIN}
       - dfgeneric.0.path=${CFURLPATH:-}
