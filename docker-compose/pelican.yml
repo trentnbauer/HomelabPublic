@@ -32,7 +32,26 @@ services:
     volumes:
       - panel-data:/pelican-data
       - panel-logs:/var/www/html/storage/logs
+    # Pelican keeps failed logins in its database only. This adds a listener that also writes them to a file for CrowdSec.
+    entrypoint:
+      - /bin/ash
+      - -c
+      - |
+        printenv LOGIN_LISTENER > /var/www/html/app/Listeners/Auth/LogFailedLogin.php
+        exec /bin/ash /entrypoint.sh supervisord -n -c /etc/supervisord.conf
     environment:
+      LOGIN_LISTENER: |
+        <?php
+        namespace App\Listeners\Auth;
+        class LogFailedLogin
+        {
+            public function handle(\Illuminate\Auth\Events\Failed $$event): void
+            {
+                // Cloudflare sets this header itself, so a visitor can't fake it through the tunnel.
+                $$ip = request()->header('CF-Connecting-IP') ?? request()->ip();
+                @file_put_contents(storage_path('logs/crowdsec-auth.log'), date('c') . " pelican login failed ip=$$ip\n", FILE_APPEND | LOCK_EX);
+            }
+        }
       TZ: ${TZ:-UTC}
       APP_URL: https://${PANEL_SUBDOMAIN:-panel}.${DOMAIN}
       APP_NAME: ${APP_NAME:-Pelican}
@@ -200,8 +219,52 @@ services:
         condition: service_completed_successfully
     environment:
       - COLLECTIONS=crowdsecurity/linux
+      - |
+        PANEL_ACQUIS=filenames:
+          - /var/www/html/storage/logs/crowdsec-auth*.log
+        force_inotify: true   # also picks up log files created later
+        labels:
+          type: pelican-panel
+      - |
+        PANEL_PARSER=name: trentnbauer/pelican-panel-logs
+        description: "Parse Pelican panel failed logins"
+        filter: "evt.Parsed.program == 'pelican-panel'"
+        onsuccess: next_stage
+        grok:
+          pattern: '^%{TIMESTAMP_ISO8601:timestamp} pelican login failed ip=%{IP:source_ip}$$'
+          apply_on: message
+        statics:
+          - meta: service
+            value: pelican
+          - meta: log_type
+            value: pelican_failed_auth
+          - meta: source_ip
+            expression: evt.Parsed.source_ip
+          - target: evt.StrTime
+            expression: evt.Parsed.timestamp
+      - |
+        PANEL_SCENARIO=type: leaky
+        name: trentnbauer/pelican-panel-bf
+        description: "Detect Pelican panel login brute force"
+        filter: "evt.Meta.log_type == 'pelican_failed_auth'"
+        groupby: evt.Meta.source_ip
+        leakspeed: 20s
+        capacity: 5
+        blackhole: 1m
+        labels:
+          service: pelican
+          behavior: "http:bruteforce"
+          label: "Pelican Panel Bruteforce"
+          spoofable: 0
+          confidence: 3
+          classification:
+            - attack.T1110
+          remediation: true
       - BOUNCER_KEY_CLOUDFLARE=${CF_BOUNCER_KEY:-Heroics9HeadrestQuenchHullPatriot}
       - ENROLL_INSTANCE_NAME=PelicanPanel
+      # crowdsec-web-ui's login on this engine, the same two values as in its own .env
+      - AGENT_USERNAME=${CROWDSEC_MACHINE_ID:-}
+      - AGENT_PASSWORD=${CROWDSEC_MACHINE_PASSWORD:-}
       - DISABLE_LOCAL_API=false
       - DISABLE_ONLINE_API=false
       - ENROLL_KEY=${CROWDSEC_ENROLL_KEY}
@@ -211,6 +274,16 @@ services:
       - crowdsec-config:/etc/crowdsec
       - bouncer-config:/etc/bouncer-shared
       - panel-logs:/var/www/html/storage/logs
+    # Writes the panel's log source, parser and scenario, then starts CrowdSec as normal.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /etc/crowdsec/acquis.d /etc/crowdsec/parsers/s01-parse /etc/crowdsec/scenarios
+        printenv PANEL_ACQUIS > /etc/crowdsec/acquis.d/pelican-panel.yaml
+        printenv PANEL_PARSER > /etc/crowdsec/parsers/s01-parse/pelican-panel-logs.yaml
+        printenv PANEL_SCENARIO > /etc/crowdsec/scenarios/pelican-panel-bf.yaml
+        exec /bin/bash /docker_start.sh
     healthcheck:  
       test: ["CMD", "cscli", "version"]
     labels:
@@ -294,7 +367,7 @@ services:
       AUTOHEAL_START_PERIOD: 240
       AUTOHEAL_DEFAULT_STOP_TIMEOUT: 60
       WEBHOOK_URL: ${AUTOHEAL_WEBHOOK:-}
-    image: willfarrell/autoheal@sha256:8bba0f81a30ad11540b290d8a581801798733ab02535632a03699de2112a2e2a
+    image: willfarrell/autoheal@sha256:922f75ea10c0a174c5cf48039c003c8a80649d2c006c00e0044cfbc579472c1e
     restart: always
     volumes:
       - /etc/localtime:/etc/localtime:ro
