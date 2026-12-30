@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/linuxserver/kasm:1.19.0@sha256:cd8ca71ecdb1e9e44d3f316692f1feeee250e4b11d5d4c7e14511237084399e5
+    image: ghcr.io/linuxserver/kasm:1.19.0@sha256:a2a4010b06c705fa751a3105cd588778dd7e379ca060f0530d6a95bb6740d755
     privileged: true
     devices:
       - /dev/dri:/dev/dri
@@ -22,7 +22,6 @@ services:
       - /dev/input:/dev/input #input support
       - /run/udev/data:/run/udev/data #input support
       - thumbnails:/kasm_release/www/img/thumbnails
-      #- /opt/kasm/current/log/agent_json.log:/opt/kasm/current/log/agent_json.log ##CrowdSec logs
     ports:
       - ${PORT_SETUP:-3000}:3000 #Setup WebGUI
       - ${PORT:-444}:444
@@ -61,7 +60,42 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
+    restart: unless-stopped
+    ports:
+      - 18084:8080   # LAPI (crowdsec-web-ui)
+      - 16064:6060   # metrics (crowdsec-web-ui)
+    volumes:
+      - crowdsec-config:/etc/crowdsec
+      - crowdsec-data:/var/lib/crowdsec/data
+      - opt:/opt:ro
+    # Points CrowdSec at Kasm's login log, then starts it as normal.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /etc/crowdsec/acquis.d
+        printf 'filenames:\n  - /opt/kasm/current/log/api_server_json.log\nlabels:\n  type: kasm\n' > /etc/crowdsec/acquis.d/kasm.yaml
+        exec /bin/bash /docker_start.sh
+    healthcheck:
+      test: ["CMD", "cscli", "lapi", "status"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    environment:
+      COLLECTIONS: crowdsecurity/kasm
+      CUSTOM_HOSTNAME: Kasm
+      ENROLL_INSTANCE_NAME: Kasm
+      # crowdsec-web-ui's login on this engine, the same two values as in its own .env
+      AGENT_USERNAME: ${CROWDSEC_MACHINE_ID:-}
+      AGENT_PASSWORD: ${CROWDSEC_MACHINE_PASSWORD:-}
+      ENROLL_KEY: ${CROWDSEC_ENROLL_KEY:-}
+
 volumes:
+  crowdsec-config:
+  crowdsec-data:
   opt:
   profiles:
   thumbnails:
