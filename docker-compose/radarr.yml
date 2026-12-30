@@ -2,7 +2,7 @@
 version: "2.3"
 services:
   app:
-    image: ghcr.io/linuxserver/radarr:7.1.2@sha256:70ac2568d013c5dbdd19c4d44096aa21bf6bd4f72df1c0acbb5a032074b3ca3d
+    image: ghcr.io/linuxserver/radarr:7.1.2@sha256:19c62708aa10459ab1a71261e0b3d4827f619a08a6b0d9b10deea854b587f25a
     hostname: ${ALIAS:-radarr}
     networks:
       - cloudflare-net
@@ -27,7 +27,7 @@ services:
       - autoheal=true
       - dfgeneric.enable=${CFTUNNEL:-true}
       - dfgeneric.0.hostname=${CFSUBDOMAIN}${CFDOMAIN}
-      - dfgeneric.0.service=http://${HOSTNAME:-localhost}:${PORT:-7878}
+      - dfgeneric.0.service=http://${HOSTNAME:-localhost}:${PORT:-5055}
       - dfgeneric.0.access.policy=${CFPOLICY:-default_tld}
       - dfgeneric.0.zonename=${CFDOMAIN}
       - dfgeneric.0.path=${CFURLPATH:-}

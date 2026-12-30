@@ -43,7 +43,7 @@ services:
         max-file: "3"   
         
   panel:
-    image: ghcr.io/pterodactyl/panel:v2.0.0@sha256:d51e724898d7dc67dabf4c0d9e805ae0146bb4cd539232bf993f8912e89bbae7
+    image: ghcr.io/pterodactyl/panel:v2.0.0@sha256:2df53b61accc529c602cacd4d66f9d2664b9ca47badcd8c70987cd615a4f79f4
     restart: unless-stopped
     ports:
       - ${PORT_HTTP:-80}:80
