@@ -3,8 +3,27 @@ services:
   app:
     image: ghcr.io/seerr-team/seerr:v3.5.2
     init: true
+    # Seerr only sees the tunnel's address. This small hook gives it the visitor's address that Cloudflare sends, so its log is usable.
+    command:
+      - sh
+      - -c
+      - printenv CLIENT_IP_JS > /tmp/client-ip.cjs && NODE_OPTIONS=--require=/tmp/client-ip.cjs exec npm start
     environment:
-      - TZ=${TZ:-Australia/Melbourne}
+      TZ: ${TZ:-Australia/Melbourne}
+      CLIENT_IP_JS: |
+        const { Server } = require('http');
+        const emit = Server.prototype.emit;
+        Server.prototype.emit = function (event, req) {
+          if (event === 'request') {
+            const ip = req.headers['cf-connecting-ip'];
+            delete req.socket.remoteAddress;
+            if (ip) {
+              Object.defineProperty(req.socket, 'remoteAddress', { value: ip, configurable: true });
+              req.headers['x-forwarded-for'] = ip;
+            }
+          }
+          return emit.apply(this, arguments);
+        };
     volumes:
       - app:/app/config
       #- www:/app/overseerr/public #rebrand; path likely differs in Seerr, re-check before enabling
@@ -31,6 +50,72 @@ services:
       options:
         max-size: "10m"
         max-file: "3"
+
+  crowdsec:
+    image: crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
+    restart: unless-stopped
+    ports:
+      - 18085:8080   # LAPI (crowdsec-web-ui)
+      - 16065:6060   # metrics (crowdsec-web-ui)
+    # Seerr creates the log folder when it starts.
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - crowdsec-config:/etc/crowdsec
+      - crowdsec-data:/var/lib/crowdsec/data
+      - app:/seerr:ro
+    # Writes the log source and parser, then starts CrowdSec as normal.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /etc/crowdsec/acquis.d /etc/crowdsec/parsers/s01-parse
+        printenv SEERR_ACQUIS > /etc/crowdsec/acquis.d/seerr.yaml
+        printenv SEERR_PARSER > /etc/crowdsec/parsers/s01-parse/seerr-logs.yaml
+        exec /bin/bash /docker_start.sh
+    healthcheck:
+      test: ["CMD", "cscli", "lapi", "status"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    environment:
+      CUSTOM_HOSTNAME: Seerr
+      SCENARIOS: LePresidente/overseerr-bf
+      ENROLL_INSTANCE_NAME: Seerr
+      # crowdsec-web-ui's login on this engine, the same two values as in its own .env
+      AGENT_USERNAME: ${CROWDSEC_MACHINE_ID:-}
+      AGENT_PASSWORD: ${CROWDSEC_MACHINE_PASSWORD:-}
+      ENROLL_KEY: ${CROWDSEC_ENROLL_KEY:-}
+      SEERR_ACQUIS: |
+        filenames:
+          - /seerr/logs/seerr-*.log
+        force_inotify: true   # also picks up log files created later
+        labels:
+          type: seerr
+      # The hub's Overseerr parser misses wrong passwords on real accounts in Seerr 3, so this replaces it.
+      SEERR_PARSER: |
+        name: trentnbauer/seerr-logs
+        description: "Parse Seerr failed sign-ins"
+        filter: "evt.Parsed.program == 'seerr'"
+        onsuccess: next_stage
+        grok:
+          pattern: '^%{TIMESTAMP_ISO8601:timestamp} .*Failed sign-in attempt using invalid .* password {"ip":"(::ffff:)?%{IP:source_ip}","email":"%{DATA:username}"[,}]'
+          apply_on: message
+        statics:
+          - meta: service
+            value: overseerr
+          - meta: log_type
+            value: overseerr_failed_auth
+          - meta: source_ip
+            expression: evt.Parsed.source_ip
+          - meta: user
+            expression: evt.Parsed.username
+          - target: evt.StrTime
+            expression: evt.Parsed.timestamp
 volumes:
   app:
+  crowdsec-config:
+  crowdsec-data:
   #www:
