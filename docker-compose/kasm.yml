@@ -1,6 +1,6 @@
 services:
   app:
-    image: ghcr.io/linuxserver/kasm:1.19.0@sha256:a2a4010b06c705fa751a3105cd588778dd7e379ca060f0530d6a95bb6740d755
+    image: ghcr.io/linuxserver/kasm:1.19.0@sha256:db4b0b33bc3b213382f385320d70fbced8f2ade3f1533584f8698daf43be50c2
     privileged: true
     devices:
       - /dev/dri:/dev/dri
