@@ -2,7 +2,7 @@ version: "3.4"
 
 services:
   app:
-    image: ghcr.io/hargata/lubelogger:v1.7.5@sha256:cdfd841eea84b652cca5401dc7edfca9f400970ab472025246f92323b2ce36e1
+    image: ghcr.io/hargata/lubelogger:v1.7.7@sha256:a1404f04f00cb1fe9deafeb3129b021c5131b1c8ea5cb989b978a015f11f3998
     restart: unless-stopped
     volumes:
       - data:/App/data
