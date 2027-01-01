@@ -4,6 +4,7 @@
         'config:recommended',
         ':disableRateLimiting',
     ],
+    separateMinorPatch: true,
     'docker-compose': {
         managerFilePatterns: [
             '/docker-compose/.+\\.ya?ml$/',
@@ -42,6 +43,7 @@
                 'docker',
             ],
             matchUpdateTypes: [
+                'patch',
                 'digest',
             ],
             automerge: true,
