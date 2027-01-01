@@ -367,7 +367,7 @@ services:
       AUTOHEAL_START_PERIOD: 240
       AUTOHEAL_DEFAULT_STOP_TIMEOUT: 60
       WEBHOOK_URL: ${AUTOHEAL_WEBHOOK:-}
-    image: willfarrell/autoheal@sha256:922f75ea10c0a174c5cf48039c003c8a80649d2c006c00e0044cfbc579472c1e
+    image: willfarrell/autoheal@sha256:c84a9a5abeb40e6f504614990f10becd4e9cace69f3219d2aedb86445de3a6b0
     restart: always
     volumes:
       - /etc/localtime:/etc/localtime:ro
